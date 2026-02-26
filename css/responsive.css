@@ -1,0 +1,76 @@
+/* SPARKLE DECORATION */
+.sparkle-wrap{position:absolute;pointer-events:none;z-index:1}
+.sparkle-wrap svg{animation:sparkSpin 4s ease-in-out infinite}
+@keyframes sparkSpin{0%,100%{transform:rotate(0deg) scale(1)}50%{transform:rotate(20deg) scale(1.1)}}
+
+/* TABLET - 1024px */
+@media(max-width:1024px){
+  .hero-content{gap:40px}
+  .about-grid{gap:48px}
+  .contact-grid{gap:48px}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:40px}
+  .float-card-1{right:-10px}
+  .float-card-2{left:-10px}
+  /* Event Highlights */
+  .ehc-inner{grid-template-columns:280px 1fr}
+  .ehc-info{padding:28px 28px}
+  .ehc-title{font-size:1.2rem}
+}
+
+/* TABLET - 768px */
+@media(max-width:768px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .hero-content{grid-template-columns:1fr;gap:48px;text-align:center}
+  .hero-left{display:flex;flex-direction:column;align-items:center}
+  .hero-stats{justify-content:center}
+  .hero-right{justify-content:center}
+  .hero-visual{max-width:380px}
+  .float-card-1,.float-card-2{display:none}
+  .about-grid{grid-template-columns:1fr;gap:48px}
+  .about-visual{max-width:400px;margin:0 auto}
+  .about-badge-float{bottom:-10px;right:-10px}
+  .portfolio-grid{grid-template-columns:1fr 1fr}
+  .portfolio-item.wide{grid-column:span 2}
+  .contact-grid{grid-template-columns:1fr;gap:48px}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:32px}
+  .form-row{grid-template-columns:1fr}
+  /* Event Highlights */
+  .ehc-inner{grid-template-columns:1fr}
+  .ehc-info{border-right:none;border-bottom:1px solid var(--border);padding:28px 24px}
+  .ehc-videos-wrap{padding:20px 24px 24px}
+  .ehc-videos-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* MOBILE - 480px */
+@media(max-width:480px){
+  .container{padding:0 16px}
+  #hero{padding:100px 0 60px}
+  .hero-title{font-size:2.5rem}
+  .hero-stats{gap:24px}
+  .stat-number{font-size:1.6rem}
+  .hero-actions{flex-direction:column;align-items:center}
+  .btn-primary,.btn-secondary{width:100%;justify-content:center}
+  .portfolio-grid{grid-template-columns:1fr}
+  .portfolio-item.wide{grid-column:span 1}
+  .footer-grid{grid-template-columns:1fr}
+  .contact-form-wrap{padding:24px}
+  .about-grid{gap:32px}
+  #about,#portfolio,#contact,#event-highlights{padding:80px 0}
+  .footer-top{padding:60px 0 40px}
+  .mobile-menu a{font-size:1.6rem}
+  .scroll-top{bottom:20px;right:20px;width:42px;height:42px;font-size:1rem}
+  /* Event Highlights */
+  .ehc-info{padding:24px 20px}
+  .ehc-title{font-size:1.1rem}
+  .ehc-videos-wrap{padding:16px 20px 20px}
+  .ehc-videos-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .event-highlight-list{gap:28px}
+}
+
+/* MOBILE - 360px */
+@media(max-width:360px){
+  .hero-title{font-size:2.1rem}
+  .brand-logo-big{font-size:2.2rem}
+  .section-title{font-size:1.7rem}
+}

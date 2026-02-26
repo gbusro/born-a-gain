@@ -1,0 +1,7 @@
+# Video files - too large for GitHub (hosted separately)
+*.mp4
+*.MP4
+
+# OS files
+.DS_Store
+Thumbs.db
