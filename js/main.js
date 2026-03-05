@@ -258,59 +258,23 @@ if (showMoreBtn) {
 // Apply limit on page load
 applyPortfolioLimit();
 
-// ===== PORTFOLIO VIDEO THUMBNAILS (Lazy Load) =====
+// ===== PORTFOLIO YOUTUBE THUMBNAILS =====
 (function() {
-  const thumbObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const item = entry.target;
-      const src = item.getAttribute('data-video');
-      const thumb = item.querySelector('.portfolio-thumb');
-      if (!src || !thumb || thumb.querySelector('.pf-thumb-video')) return;
-
-      const vid = document.createElement('video');
-      vid.muted = true;
-      vid.preload = 'metadata';
-      vid.playsInline = true;
-      vid.loop = true;
-      vid.className = 'pf-thumb-video';
-
-      // Show frame after seeking
-      vid.addEventListener('loadedmetadata', () => {
-        vid.currentTime = Math.min(1, vid.duration * 0.08);
-      });
-      vid.addEventListener('seeked', () => {
-        vid.classList.add('loaded');
-      });
-      vid.addEventListener('error', () => {
-        // On error, keep gradient background visible
-        vid.remove();
-      });
-
-      vid.src = src;
-      thumb.insertBefore(vid, thumb.firstChild);
-
-      // Hover: play muted preview
-      item.addEventListener('mouseenter', () => {
-        vid.play().catch(() => {});
-      });
-      item.addEventListener('mouseleave', () => {
-        vid.pause();
-        vid.currentTime = Math.min(1, vid.duration * 0.08);
-      });
-
-      thumbObserver.unobserve(item);
-    });
-  }, { rootMargin: '300px 0px' });
-
   document.querySelectorAll('.portfolio-item').forEach(item => {
-    thumbObserver.observe(item);
+    const yt = item.getAttribute('data-youtube');
+    const thumb = item.querySelector('.portfolio-thumb');
+    if (!yt || !thumb || thumb.querySelector('.pf-thumb-img')) return;
+    const img = document.createElement('img');
+    img.src = `https://img.youtube.com/vi/${yt}/hqdefault.jpg`;
+    img.alt = item.getAttribute('data-title') || 'Portfolio video';
+    img.className = 'pf-thumb-img';
+    thumb.insertBefore(img, thumb.firstChild);
   });
 })();
 
 // ===== VIDEO MODAL =====
 const videoModal = document.getElementById('videoModal');
-const modalVideo = document.getElementById('modalVideo');
+const modalYoutubeFrame = document.getElementById('modalYoutubeFrame');
 const modalVideoTitle = document.getElementById('modalVideoTitle');
 const modalCategoryBadge = document.getElementById('modalCategoryBadge');
 const videoModalClose = document.getElementById('videoModalClose');
@@ -324,6 +288,49 @@ const catLabels = {
   billboard: 'Iklan Billboard'
 };
 
+let youtubeEmbedProtocolWarned = false;
+
+function toYoutubeEmbedUrl(videoId) {
+  const params = new URLSearchParams({
+    autoplay: '1',
+    rel: '0',
+    modestbranding: '1',
+    playsinline: '1'
+  });
+
+  // YouTube can reject embeds without a valid web origin (Error 153).
+  if (window.location.protocol !== 'file:') {
+    params.set('origin', window.location.origin);
+    params.set('widget_referrer', window.location.href);
+  }
+
+  return `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+}
+
+function openYoutubeModal(videoId, title, cat) {
+  if (!videoId || !modalYoutubeFrame) return;
+
+  // If opened directly from file://, embed may fail with YouTube Error 153.
+  // Fallback to opening the video on YouTube in a new tab.
+  if (window.location.protocol === 'file:') {
+    if (!youtubeEmbedProtocolWarned) {
+      youtubeEmbedProtocolWarned = true;
+      alert('Untuk playback di modal, jalankan website via localhost (contoh: python -m http.server 5500).');
+    }
+    window.open(`https://youtu.be/${videoId}`, '_blank', 'noopener,noreferrer');
+    return;
+  }
+
+  modalYoutubeFrame.src = toYoutubeEmbedUrl(videoId);
+  if (modalVideoTitle) modalVideoTitle.textContent = title || '';
+  if (modalCategoryBadge) modalCategoryBadge.textContent = catLabels[cat] || cat || '';
+  if (videoModal) {
+    videoModal.classList.add('open');
+    videoModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
 document.querySelectorAll('.portfolio-item').forEach(item => {
   item.addEventListener('click', () => {
     const cat = item.getAttribute('data-category');
@@ -335,19 +342,9 @@ document.querySelectorAll('.portfolio-item').forEach(item => {
     }
 
     // In category view: open video modal
-    const src = item.getAttribute('data-video');
+    const youtubeId = item.getAttribute('data-youtube');
     const title = item.getAttribute('data-title');
-    if (!src) return;
-    modalVideo.src = src;
-    if (modalVideoTitle) modalVideoTitle.textContent = title || '';
-    if (modalCategoryBadge) modalCategoryBadge.textContent = catLabels[cat] || cat;
-    if (videoModal) {
-      videoModal.classList.add('open');
-      videoModal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-    }
-    modalVideo.load();
-    modalVideo.play().catch(() => {});
+    openYoutubeModal(youtubeId, title, cat);
   });
 });
 
@@ -356,9 +353,8 @@ function closeVideoModal() {
   videoModal.classList.remove('open');
   videoModal.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
-  if (modalVideo) {
-    modalVideo.pause();
-    modalVideo.src = '';
+  if (modalYoutubeFrame) {
+    modalYoutubeFrame.src = '';
   }
 }
 
@@ -589,87 +585,37 @@ document.head.appendChild(style);
 
 // ===== EVENT HIGHLIGHTS
 (function() {
-  const ehcObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const item = entry.target;
-      const src = item.getAttribute('data-video');
-      const thumb = item.querySelector('.ehc-video-thumb');
-      if (!src || !thumb || thumb.querySelector('.ehc-thumb-video')) return;
-
-      const vid = document.createElement('video');
-      vid.muted = true;
-      vid.preload = 'metadata';
-      vid.playsInline = true;
-      vid.loop = true;
-      vid.className = 'ehc-thumb-video';
-
-      vid.addEventListener('loadedmetadata', () => {
-        vid.currentTime = Math.min(1, vid.duration * 0.08);
-      });
-      vid.addEventListener('seeked', () => { vid.classList.add('loaded'); });
-      vid.addEventListener('error', () => { vid.remove(); });
-
-      vid.src = src;
-      thumb.insertBefore(vid, thumb.firstChild);
-
-      item.addEventListener('mouseenter', () => { vid.play().catch(() => {}); });
-      item.addEventListener('mouseleave', () => {
-        vid.pause();
-        vid.currentTime = Math.min(1, vid.duration * 0.08);
-      });
-
-      ehcObserver.unobserve(item);
-    });
-  }, { rootMargin: '300px 0px' });
-
   document.querySelectorAll('.ehc-video-item').forEach(item => {
-    ehcObserver.observe(item);
+    const youtubeId = item.getAttribute('data-youtube');
+    const thumb = item.querySelector('.ehc-video-thumb');
+    if (!youtubeId || !thumb || thumb.querySelector('.ehc-thumb-img')) return;
+    const img = document.createElement('img');
+    img.src = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`;
+    img.alt = item.getAttribute('data-title') || 'Event highlight video';
+    img.className = 'ehc-thumb-img';
+    thumb.insertBefore(img, thumb.firstChild);
   });
 })();
 
 // ===== EVENT HIGHLIGHTS — Click to open modal =====
 document.querySelectorAll('.ehc-video-item').forEach(item => {
   item.addEventListener('click', () => {
-    const src = item.getAttribute('data-video');
+    const youtubeId = item.getAttribute('data-youtube');
     const title = item.getAttribute('data-title');
     const cat = item.getAttribute('data-category');
-    if (!src) return;
-    modalVideo.src = src;
-    if (modalVideoTitle) modalVideoTitle.textContent = title || '';
-    if (modalCategoryBadge) modalCategoryBadge.textContent = catLabels[cat] || cat;
-    if (videoModal) {
-      videoModal.classList.add('open');
-      videoModal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-    }
-    modalVideo.load();
-    modalVideo.play().catch(() => {});
+    openYoutubeModal(youtubeId, title, cat);
   });
 });
 
 // ===== EVENT HIGHLIGHTS — Video Navigator (Stage + Prev/Next + Show All Grid) =====
 (function() {
-  const catLabelsLocal = {
-    bumper:'Bumper Event', loop:'Loop Videotron', opening:'Opening Event',
-    sosmed:'Publikasi Sosmed', billboard:'Iklan Billboard'
-  };
-
-  function openModal(src, title, cat) {
-    const mv = document.getElementById('modalVideo');
-    const mvt = document.getElementById('modalVideoTitle');
-    const mcb = document.getElementById('modalCategoryBadge');
-    const vm = document.getElementById('videoModal');
-    if (!src || !mv) return;
-    mv.src = src;
-    if (mvt) mvt.textContent = title || '';
-    if (mcb) mcb.textContent = catLabelsLocal[cat] || cat;
-    if (vm) { vm.classList.add('open'); vm.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
-    mv.load(); mv.play().catch(()=>{});
+  function openModal(youtubeId, title, cat) {
+    if (!youtubeId) return;
+    openYoutubeModal(youtubeId, title, cat);
   }
 
   function buildStageThumb(item) {
-    const src = item.getAttribute('data-video');
+    const youtubeId = item.getAttribute('data-youtube');
     const title = item.getAttribute('data-title');
     const cat = item.getAttribute('data-category');
     const origThumb = item.querySelector('.ehc-video-thumb');
@@ -695,22 +641,16 @@ document.querySelectorAll('.ehc-video-item').forEach(item => {
     thumb.appendChild(overlay);
     stage.appendChild(thumb);
 
-    // Lazy video thumbnail
-    if (src) {
-      const vid = document.createElement('video');
-      vid.muted = true; vid.preload = 'metadata'; vid.playsInline = true;
-      vid.loop = true; vid.className = 'ehc-thumb-video';
-      vid.addEventListener('loadedmetadata', () => { vid.currentTime = Math.min(1, vid.duration * 0.08); });
-      vid.addEventListener('seeked', () => { vid.classList.add('loaded'); });
-      vid.addEventListener('error', () => { vid.remove(); });
-      vid.src = src;
-      thumb.insertBefore(vid, thumb.firstChild);
-      stage.addEventListener('mouseenter', () => { vid.play().catch(()=>{}); });
-      stage.addEventListener('mouseleave', () => { vid.pause(); vid.currentTime = Math.min(1, vid.duration * 0.08); });
+    if (youtubeId) {
+      const img = document.createElement('img');
+      img.src = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`;
+      img.alt = title || 'Event highlight video';
+      img.className = 'ehc-thumb-img';
+      thumb.insertBefore(img, thumb.firstChild);
     }
 
     // Click to open modal
-    stage.addEventListener('click', () => openModal(src, title, cat));
+    stage.addEventListener('click', () => openModal(youtubeId, title, cat));
 
     return stage;
   }
@@ -761,24 +701,10 @@ document.querySelectorAll('.ehc-video-item').forEach(item => {
 
     items.forEach((item, i) => {
       const clone = item.cloneNode(true);
-      // Add lazy video to clone
-      const src = item.getAttribute('data-video');
+      const youtubeId = item.getAttribute('data-youtube');
       const title = item.getAttribute('data-title');
       const cat = item.getAttribute('data-category');
-      const cloneThumb = clone.querySelector('.ehc-video-thumb');
-      if (src && cloneThumb) {
-        const vid = document.createElement('video');
-        vid.muted = true; vid.preload = 'metadata'; vid.playsInline = true;
-        vid.loop = true; vid.className = 'ehc-thumb-video';
-        vid.addEventListener('loadedmetadata', () => { vid.currentTime = Math.min(1, vid.duration * 0.08); });
-        vid.addEventListener('seeked', () => { vid.classList.add('loaded'); });
-        vid.addEventListener('error', () => { vid.remove(); });
-        vid.src = src;
-        cloneThumb.insertBefore(vid, cloneThumb.firstChild);
-        clone.addEventListener('mouseenter', () => { vid.play().catch(()=>{}); });
-        clone.addEventListener('mouseleave', () => { vid.pause(); vid.currentTime = Math.min(1, vid.duration * 0.08); });
-      }
-      clone.addEventListener('click', () => openModal(src, title, cat));
+      clone.addEventListener('click', () => openModal(youtubeId, title, cat));
       grid.appendChild(clone);
     });
 

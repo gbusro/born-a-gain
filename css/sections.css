@@ -498,17 +498,13 @@ body.light .about-feature:hover {
 .ehc-thumb-finfest { background: linear-gradient(135deg, rgba(74,144,217,0.28), rgba(155,89,182,0.18)); }
 .ehc-thumb-fesyar  { background: linear-gradient(135deg, rgba(255,140,105,0.28), rgba(155,89,182,0.18)); }
 
-.ehc-thumb-video {
+.ehc-thumb-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.4s ease;
 }
-
-.ehc-thumb-video.loaded { opacity: 1; }
 
 .ehc-play-btn {
   position: absolute;
@@ -741,6 +737,12 @@ body.light .ehc-video-stage { background: #f3f4f6; border-color: rgba(0,0,0,0.08
   object-fit: contain;
 }
 
+.video-modal-player iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .video-modal-info {
   padding: 14px 24px 18px;
   display: flex;
@@ -886,17 +888,13 @@ body.light .video-modal-close {
 .t-sosmed    { background: linear-gradient(135deg, rgba(255,140,105,0.32), rgba(155,89,182,0.22)); }
 .t-billboard { background: linear-gradient(135deg, rgba(255,107,157,0.32), rgba(74,144,217,0.22)); }
 
-.pf-thumb-video {
+.pf-thumb-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.4s ease;
 }
-
-.pf-thumb-video.loaded { opacity: 1; }
 
 .pf-cat-badge {
   position: absolute;
